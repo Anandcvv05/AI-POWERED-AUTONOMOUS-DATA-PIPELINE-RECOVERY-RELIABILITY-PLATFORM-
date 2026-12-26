@@ -9,6 +9,59 @@ Member -4 : Tanya
 
 # AI-POWERED-AUTONOMOUS-DATA-PIPELINE-RECOVERY-RELIABILITY-PLATFORM-
 
+## System Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph M1["Member 1 — Pipeline / Data Engineer (CVV Anand)"]
+        A1["config/pipeline_config.json\nconfig/schema_contract.json"]
+        A2["src/generate_data.py"]
+        A3["data/raw/*.csv\n(Read-Only Source Layer)"]
+        A4["src/ingestion.py & src/staging.py"]
+        A5["data/staging/*.csv"]
+        A2 --> A3 --> A4 --> A5
+        A1 -.-> A4
+    end
+
+    subgraph M2["Member 2 — Reliability Engineer (Mukkamalla Lokeshwar Reddy)"]
+        B1["src/detection/\nincident_detector.py\nreconciliation.py\nseverity_engine.py\nbusiness_impact.py"]
+        B2["reports/incident_results.json\nreports/incident_report.csv\nreports/reconciliation_report.csv\nreports/business_impact_report.csv"]
+        B1 --> B2
+    end
+
+    subgraph M3["Member 3 — AI Engineer (Vempalli Jabivulla)"]
+        C1["src/ai_diagnosis/\nroot_cause_analyzer.py\nfallback_engine.py\nresponse_validator.py\nrecovery_recommender.py"]
+        C2["reports/ai_diagnosis_report.json\n(AI / FALLBACK • A4 Validated)"]
+        C3["reports/recovery_recommendations.json\n(RECOMMEND_ONLY • No Auto-Exec)"]
+        C1 --> C2
+        C1 --> C3
+    end
+
+    subgraph M4["Member 4 — Recovery / UI Engineer (Tanya Singh)"]
+        D1["app.py\n4-Member Orchestrator"]
+        D2["dashboard.py\n6-Tab Streamlit UI"]
+        D3["Human Approval Gate\n(Required: Match ID + Operation)"]
+        D4["recovery_simulator.py\nIsolated Sandbox: data/recovery_sim/\n(Replay • Dedup • Quarantine + Rollback)"]
+        D5["verification.py\nSchema • Counts • Uniqueness • Integrity"]
+        D6["audit_log.py\nreports/recovery_audit_log.json\n(Append-Only + CSV/JSON Export)"]
+        D1 --> D2
+        D2 --> D3 --> D4 --> D5 --> D6
+        D3 -.->|Blocked / Rejected| D6
+        D4 -.->|Rollback Snapshot| D6
+    end
+
+    A3 --> B1
+    A5 --> B1
+    A1 -.-> B1
+    B2 --> C1
+    B2 --> D1
+    C2 --> D1
+    C3 --> D1
+    A1 -.-> D4
+```
+
+---
+
 ## Member 1 – Pipeline/Data Engineer
 
 ### Project Overview
