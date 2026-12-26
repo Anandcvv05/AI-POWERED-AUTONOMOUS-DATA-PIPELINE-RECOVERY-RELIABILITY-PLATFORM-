@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "generated_by": "Member 2 - Reliability Engineer",
   "consumer": "Member 3 - AI Diagnosis Engine",
-  "generated_at": "2026-12-26T04:32:08Z",
+  "generated_at": "2026-12-26T04:34:29Z",
   "input_paths": {
     "pipeline_runs": ".\\data/raw/pipeline_runs.csv",
     "pipeline_tasks": ".\\data/raw/pipeline_tasks.csv",
@@ -103,7 +103,7 @@
         "Gross Revenue",
         "Pipeline Load Completeness SLA"
       ],
-      "detected_at": "2026-12-26T04:32:08Z"
+      "detected_at": "2026-12-26T04:34:29Z"
     },
     {
       "incident_id": "INC-02",
@@ -141,7 +141,7 @@
         "Confirm unique primary-key constraint enforcement on order_id."
       ],
       "dashboard_metrics_at_risk": [],
-      "detected_at": "2026-12-26T04:32:08Z"
+      "detected_at": "2026-12-26T04:34:29Z"
     },
     {
       "incident_id": "INC-03",
@@ -274,7 +274,7 @@
         "Payment Settlement Rate",
         "Accounts Receivable / Unreconciled Balance"
       ],
-      "detected_at": "2026-12-26T04:32:08Z"
+      "detected_at": "2026-12-26T04:34:29Z"
     },
     {
       "incident_id": "INC-04",
@@ -374,7 +374,7 @@
         "Validate downstream staging and BI SQL queries against modified field names."
       ],
       "dashboard_metrics_at_risk": [],
-      "detected_at": "2026-12-26T04:32:08Z"
+      "detected_at": "2026-12-26T04:34:29Z"
     },
     {
       "incident_id": "INC-05",
@@ -509,7 +509,7 @@
         "Period-over-Period Order Trend",
         "Month-to-Date Revenue Cutoffs"
       ],
-      "detected_at": "2026-12-26T04:32:08Z"
+      "detected_at": "2026-12-26T04:34:29Z"
     },
     {
       "incident_id": "INC-06",
@@ -697,7 +697,7 @@
         "Order & Payment Integrity Rate",
         "Inventory Accuracy KPI"
       ],
-      "detected_at": "2026-12-26T04:32:08Z"
+      "detected_at": "2026-12-26T04:34:29Z"
     }
   ],
   "reconciliation_summary": {

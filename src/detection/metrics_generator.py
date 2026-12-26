@@ -14,9 +14,13 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from typing import Any, Dict, Optional
 
 import pandas as pd
+
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from src.detection.business_impact import build_business_impact_dataframe
 from src.detection.incident_detector import run_all_detections
