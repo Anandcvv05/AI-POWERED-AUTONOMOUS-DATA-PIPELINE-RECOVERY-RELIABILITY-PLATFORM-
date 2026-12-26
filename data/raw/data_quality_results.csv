@@ -1,0 +1,6 @@
+run_id,rule_name,checked_count,failed_count,status
+RUN001,Missing Order ID,500,0,PASSED
+RUN001,Negative Quantity,500,8,FAILED
+RUN001,Invalid Order Date,500,5,FAILED
+RUN002,Missing Payment ID,350,0,PASSED
+RUN002,Invalid Payment Amount,350,3,FAILED

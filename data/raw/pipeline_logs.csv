@@ -1,0 +1,7 @@
+timestamp,run_id,stage,severity,error_code,message
+2026-12-26 08:00:00,RUN001,Ingestion,INFO,NA,Orders ingestion started
+2026-12-26 08:02:00,RUN001,Ingestion,INFO,NA,500 records received
+2026-12-26 08:03:30,RUN001,Validation,INFO,NA,Validation completed
+2026-12-26 08:10:00,RUN001,Load,ERROR,ERR001,Timeout after loading 320 records
+2026-12-26 08:15:00,RUN002,Ingestion,INFO,NA,Payments ingestion started
+2026-12-26 08:20:00,RUN002,Load,INFO,NA,350 records loaded

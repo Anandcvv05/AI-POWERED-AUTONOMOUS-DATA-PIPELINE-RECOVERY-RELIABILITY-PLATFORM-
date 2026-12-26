@@ -1,0 +1,7 @@
+run_id,task_id,task_name,task_status,duration_seconds,rows_read,rows_written
+RUN001,T001,Ingestion,SUCCESS,120,500,500
+RUN001,T002,Validation,SUCCESS,90,500,500
+RUN001,T003,Load,FAILED,390,500,320
+RUN002,T004,Ingestion,SUCCESS,120,350,350
+RUN002,T005,Validation,SUCCESS,80,350,350
+RUN002,T006,Load,SUCCESS,100,350,350

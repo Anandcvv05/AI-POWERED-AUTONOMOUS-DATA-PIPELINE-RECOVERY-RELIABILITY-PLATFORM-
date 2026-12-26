@@ -1,0 +1,19 @@
+{
+  "source_paths": {
+    "orders": "data/raw/orders_batch.csv",
+    "payments": "data/raw/payments_batch.csv",
+    "inventory": "data/raw/inventory_snapshot.csv"
+  },
+  "staging_path": "data/staging/",
+  "expected_thresholds": {
+    "minimum_orders": 500,
+    "minimum_payments": 300,
+    "maximum_data_quality_failure_percentage": 5
+  },
+  "retry_limit": 3,
+  "allowed_recovery_operations": [
+    "deduplicate_staging",
+    "quarantine_invalid_records",
+    "replay_batch_to_temporary_target"
+  ]
+}
