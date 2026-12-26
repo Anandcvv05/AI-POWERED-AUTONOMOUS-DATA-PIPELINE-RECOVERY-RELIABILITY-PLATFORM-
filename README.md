@@ -285,3 +285,75 @@ See [MEMBER4_HANDOVER.md](MEMBER4_HANDOVER.md) for full schemas and usage exampl
 - `generate_fallback_diagnosis(incident_data)`
 
 All recovery actions are strictly **recommend-only** (`"execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION"`, `"executed": false`). Member 4 handles simulation, approval workflows, and dashboard integration.
+
+---
+
+## Member 4 – Recovery/UI Engineer (Integration & Dashboard)
+
+### Overview
+
+Integrates all four members' modules into a unified, human-in-the-loop incident management and recovery platform powered by Streamlit. Displays deterministic incident severity, business impact, and Member 3's validated AI/Fallback root-cause diagnoses, enforces explicit human approval before any recovery simulation, runs three isolated reversible simulations, verifies post-recovery integrity, and maintains an append-only recovery audit log.
+
+### Files Delivered
+
+```text
+├── app.py                              # Main Streamlit entrypoint & 4-member integration orchestrator
+├── dashboard.py                        # Multi-tab Streamlit incident, approval & recovery dashboard
+├── recovery_simulator.py               # Approval-gated, reversible recovery simulations (isolated sandbox)
+├── verification.py                     # Post-recovery verification engine (schema, counts, uniqueness, rollback)
+├── audit_log.py                        # Append-only recovery audit history manager & CSV/JSON export
+├── reports/
+│   └── recovery_audit_log.json         # Persistent audit trail (created automatically on first run)
+└── tests/
+    └── test_recovery_and_integration.py
+```
+
+### Responsibilities Implemented
+
+- **Incident Dashboard (`dashboard.py`)**: Six interactive tabs — *Overview & Impact*, *Diagnosis & Plans*, *Recovery Simulator*, *Verification*, *Audit History*, and *Integration*.
+- **Severity & Business Impact Display**: KPI cards, severity distribution chart, affected-records chart, and Member 2's authoritative business impact table (with explicit overlap caution between `INC-01` and `INC-03`).
+- **Human-in-the-Loop Approval Gate (`recovery_simulator.py`)**: Every recovery simulation requires a matching explicit approval record with approver name and rationale. Unapproved, rejected, or mismatched requests raise `PermissionError` and are logged as `BLOCKED` in the audit trail.
+- **Three Reversible Recovery Simulations** (restricted to `config/pipeline_config.json` `allowed_recovery_operations`):
+  1. `replay_batch_to_temporary_target` — Replays unloaded orders (e.g., 320 → 500 for `RUN001`) into an isolated temporary target CSV.
+  2. `deduplicate_staging` — Removes duplicate `order_id` and composite business-key rows inside an isolated staging copy.
+  3. `quarantine_invalid_records` — Separates invalid rows into a quarantine CSV while keeping clean rows in a target CSV with zero silent data loss.
+  - Every simulation stores a full pre-recovery snapshot in `data/recovery_sim/snapshots/` and supports one-click **Rollback** restoration. Raw (`data/raw/`) and staging (`data/staging/`) files are never modified.
+- **Post-Recovery Verification (`verification.py`)**: Checks snapshot existence, target readability, schema contract conformance, raw dataset integrity, operation-specific completeness/conservation/dedup rules, primary-key uniqueness, data-quality sanity, and rollback state restoration.
+- **Recovery Audit History (`audit_log.py`)**: Records approvals, rejections, simulations, rollbacks, verifications, blocked attempts, and pipeline refreshes with filtering and CSV/JSON download.
+- **Full 4-Member Integration (`app.py`)**: Checks live readiness across Members 1–4 and provides one-click refresh executing Member 2 detection → Member 3 diagnosis.
+
+### Run Member 4 Dashboard & CLI
+
+#### 1. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+#### 2. Launch the Streamlit Dashboard
+
+```bash
+streamlit run app.py
+```
+
+#### 3. Check 4-Member Integration Status (CLI)
+
+```bash
+python app.py --status
+```
+
+#### 4. Re-run Integrated Pipeline (Members 2 → 3)
+
+```bash
+python app.py --run-pipeline
+```
+
+### Run All Automated Tests (Members 2, 3 & 4)
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### Author
+
+Member 4 – Recovery/UI Engineer (Tanya)

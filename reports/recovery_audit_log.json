@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "Member 4 - Recovery/UI Engineer",
+  "description": "Append-only audit trail for approvals, recovery simulations, rollbacks, and verifications.",
+  "events": []
+}
