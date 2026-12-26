@@ -1,6 +1,13 @@
-# AI-POWERED-AUTONOMOUS-DATA-PIPELINE-RECOVERY-RELIABILITY-PLATFORM-
+Member -1 : Cvv Anand
 
-# AI-Powered Autonomous Data Pipeline Recovery & Reliability Platform
+Member -2 : Lokeshwar
+
+Member -3 : Jabi
+
+Member -4 : Tanya
+
+
+# AI-POWERED-AUTONOMOUS-DATA-PIPELINE-RECOVERY-RELIABILITY-PLATFORM-
 
 ## Member 1 – Pipeline/Data Engineer
 
