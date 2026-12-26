@@ -1,0 +1,452 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "Member 3 - AI Engineer",
+  "consumer": "Member 4 - Dashboard & Recovery Simulation",
+  "source_report": "reports/incident_results.json",
+  "source_generated_at": "2026-12-26T04:34:29Z",
+  "generated_at": "2026-12-26T04:51:36Z",
+  "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+  "executed": false,
+  "allowed_recovery_operations": [
+    "deduplicate_staging",
+    "quarantine_invalid_records",
+    "replay_batch_to_temporary_target"
+  ],
+  "summary": {
+    "total_plans_generated": 6,
+    "triggered_plans": 4,
+    "total_actions": 19,
+    "actions_requiring_human_approval": 11,
+    "plans_requiring_human_approval": 6
+  },
+  "recovery_plans": [
+    {
+      "incident_id": "INC-01",
+      "incident_name": "Partial Pipeline Load",
+      "status": "TRIGGERED",
+      "triggered": true,
+      "severity": "Critical",
+      "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+      "executed": false,
+      "requires_human_approval": true,
+      "dq_disposition": null,
+      "allowed_recovery_operations": [
+        "deduplicate_staging",
+        "quarantine_invalid_records",
+        "replay_batch_to_temporary_target"
+      ],
+      "action_count": 4,
+      "approval_required_count": 2,
+      "actions": [
+        {
+          "order": 1,
+          "action_id": "REC-INC01-01",
+          "action_name": "Validate staging records and load-stage logs",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Confirm staging completeness and inspect failed task/error logs for RUN001 before any restart.",
+          "preconditions": [
+            "Raw input files remain untouched.",
+            "Staging files and pipeline_tasks.csv / pipeline_logs.csv are readable."
+          ],
+          "expected_result": "Verified staging row count and confirmed failure point/error code prior to replay.",
+          "risk": "Low — read-only inspection only.",
+          "rollback_or_containment": "No rollback required; halt downstream recovery if staging records are corrupted or missing.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 2,
+          "action_id": "REC-INC01-02",
+          "action_name": "Verify target commit checkpoint and high-watermark",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Determine exactly which records were committed versus unloaded before preparing a replay slice.",
+          "preconditions": [
+            "Staging validation (REC-INC01-01) is complete.",
+            "Target table commit metadata or load logs are accessible."
+          ],
+          "expected_result": "Clear boundary between committed records and unloaded records to prevent duplication.",
+          "risk": "Low — read-only metadata verification.",
+          "rollback_or_containment": "Abort replay planning if commit state is ambiguous; escalate to data engineering owner.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 3,
+          "action_id": "REC-INC01-03",
+          "action_name": "Replay unloaded batch to temporary target",
+          "action_type": "DATA_RECOVERY",
+          "purpose": "Recover missing records into an isolated temporary target table without altering production or raw data.",
+          "preconditions": [
+            "REC-INC01-01 and REC-INC01-02 completed.",
+            "Human approval granted for temporary replay.",
+            "replay_batch_to_temporary_target is enabled in pipeline_config.json."
+          ],
+          "expected_result": "Unloaded slice populated in a temporary target ready for reconciliation.",
+          "risk": "Medium — replaying without an accurate checkpoint could duplicate already-loaded records or overload the target.",
+          "rollback_or_containment": "Drop or isolate the temporary target table; raw and production curated tables remain unaffected.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": "replay_batch_to_temporary_target"
+        },
+        {
+          "order": 4,
+          "action_id": "REC-INC01-04",
+          "action_name": "Reconcile counts and approve downstream promotion",
+          "action_type": "PIPELINE_CONTROL",
+          "purpose": "Verify recovered counts match source_count and check ID overlap with INC-03 before releasing to dashboards.",
+          "preconditions": [
+            "Temporary target replay (REC-INC01-03) succeeded.",
+            "Member 2 detection/reconciliation checks re-executed on temporary target."
+          ],
+          "expected_result": "Verified full completeness and stakeholder-approved promotion plan.",
+          "risk": "High — promoting unverified data propagates gaps or duplicates to downstream KPIs.",
+          "rollback_or_containment": "Block promotion and retain current curated snapshot until discrepancies are resolved.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": null
+        }
+      ],
+      "generated_by": "Member 3 - Recovery Recommendation Engine (rule-based)",
+      "generated_at": "2026-12-26T04:51:36Z"
+    },
+    {
+      "incident_id": "INC-02",
+      "incident_name": "Duplicate Batch",
+      "status": "NOT_TRIGGERED",
+      "triggered": false,
+      "severity": "Low",
+      "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+      "executed": false,
+      "requires_human_approval": true,
+      "dq_disposition": null,
+      "allowed_recovery_operations": [
+        "deduplicate_staging",
+        "quarantine_invalid_records",
+        "replay_batch_to_temporary_target"
+      ],
+      "action_count": 2,
+      "approval_required_count": 1,
+      "actions": [
+        {
+          "order": 1,
+          "action_id": "REC-INC02-01",
+          "action_name": "Record clean duplicate-batch verification",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Log confirmation that zero duplicate order IDs or business keys were detected.",
+          "preconditions": [
+            "Member 2 INC-02 detection completed."
+          ],
+          "expected_result": "Audit record confirms the current orders batch passed duplicate detection.",
+          "risk": "Low — read-only logging.",
+          "rollback_or_containment": "No rollback required.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 2,
+          "action_id": "REC-INC02-02",
+          "action_name": "Review idempotency key enforcement for retries",
+          "action_type": "GOVERNANCE_CHANGE",
+          "purpose": "Confirm retry jobs enforce unique order_id and composite business key (customer_id, product_id, order_date, quantity, unit_price, discount) checks.",
+          "preconditions": [
+            "Ingestion pipeline specifications are reviewed."
+          ],
+          "expected_result": "Approved preventive idempotency standard protecting against future retry duplicates.",
+          "risk": "Low — policy and design review.",
+          "rollback_or_containment": "Keep current retry configuration paused for manual review if gaps are found.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": null
+        }
+      ],
+      "generated_by": "Member 3 - Recovery Recommendation Engine (rule-based)",
+      "generated_at": "2026-12-26T04:51:36Z"
+    },
+    {
+      "incident_id": "INC-03",
+      "incident_name": "Payment Reconciliation",
+      "status": "TRIGGERED",
+      "triggered": true,
+      "severity": "Critical",
+      "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+      "executed": false,
+      "requires_human_approval": true,
+      "dq_disposition": null,
+      "allowed_recovery_operations": [
+        "deduplicate_staging",
+        "quarantine_invalid_records",
+        "replay_batch_to_temporary_target"
+      ],
+      "action_count": 4,
+      "approval_required_count": 2,
+      "actions": [
+        {
+          "order": 1,
+          "action_id": "REC-INC03-01",
+          "action_name": "Investigate reconciliation discrepancies by type",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Separate missing payment references, orphan payments, duplicate payments, and amount mismatches using reports/reconciliation_report.csv, keeping FAILED and PENDING statuses distinct.",
+          "preconditions": [
+            "reports/reconciliation_report.csv and payment status breakdown are available."
+          ],
+          "expected_result": "Categorized exception register ready for upstream payment and finance investigation.",
+          "risk": "Low — read-only investigation.",
+          "rollback_or_containment": "No rollback required; freeze any automatic financial adjustments.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 2,
+          "action_id": "REC-INC03-02",
+          "action_name": "Check payment gateway logs and INC-01 overlap",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Confirm whether missing payment references stem from delayed captures, dropped feeds, or overlap with INC-01 unloaded records.",
+          "preconditions": [
+            "REC-INC03-01 completed.",
+            "Upstream payment capture logs and INC-01 run metadata are accessible."
+          ],
+          "expected_result": "Root-cause confirmation distinguishing delayed settlement from missing ingestion, preventing double-counted exposure.",
+          "risk": "Low — read-only cross-system verification.",
+          "rollback_or_containment": "No rollback required; escalate to finance and payments team if upstream logs are unavailable.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 3,
+          "action_id": "REC-INC03-03",
+          "action_name": "Quarantine payment reconciliation exceptions",
+          "action_type": "DATA_RECOVERY",
+          "purpose": "Isolate duplicate payments, orphan payments, or amount-mismatched rows (when present) into a review queue rather than altering amounts silently.",
+          "preconditions": [
+            "Exception rows identified in REC-INC03-01.",
+            "Human approval granted for quarantine_invalid_records."
+          ],
+          "expected_result": "Exception records separated for finance sign-off while preserving raw financial records intact.",
+          "risk": "Medium — quarantining valid delayed payments could temporarily reduce reported settlement rate.",
+          "rollback_or_containment": "Release records from quarantine back to staging after finance review confirms validity.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": "quarantine_invalid_records"
+        },
+        {
+          "order": 4,
+          "action_id": "REC-INC03-04",
+          "action_name": "Replay confirmed missing payments to temporary target",
+          "action_type": "DATA_RECOVERY",
+          "purpose": "Once upstream confirms missing captures exist, replay the payment slice into a temporary target and re-run reconciliation.",
+          "preconditions": [
+            "Upstream confirms missing payment records are available for extraction.",
+            "Finance and data owner approve replay_batch_to_temporary_target."
+          ],
+          "expected_result": "Updated reconciliation report showing resolved missing references without introducing duplicates.",
+          "risk": "High — replaying unverified payment feeds risks double-recording payments or skewing settlement balances.",
+          "rollback_or_containment": "Discard temporary target and keep prior curated snapshot; escalate unresolved gaps to finance.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": "replay_batch_to_temporary_target"
+        }
+      ],
+      "generated_by": "Member 3 - Recovery Recommendation Engine (rule-based)",
+      "generated_at": "2026-12-26T04:51:36Z"
+    },
+    {
+      "incident_id": "INC-04",
+      "incident_name": "Schema Drift",
+      "status": "NOT_TRIGGERED",
+      "triggered": false,
+      "severity": "Low",
+      "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+      "executed": false,
+      "requires_human_approval": true,
+      "dq_disposition": null,
+      "allowed_recovery_operations": [
+        "deduplicate_staging",
+        "quarantine_invalid_records",
+        "replay_batch_to_temporary_target"
+      ],
+      "action_count": 2,
+      "approval_required_count": 1,
+      "actions": [
+        {
+          "order": 1,
+          "action_id": "REC-INC04-01",
+          "action_name": "Log schema contract compliance verification",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Record that all monitored datasets conform to config/schema_contract.json.",
+          "preconditions": [
+            "Member 2 INC-04 detection output is available."
+          ],
+          "expected_result": "Audit record confirms zero added, removed, renamed, or type-changed columns.",
+          "risk": "Low — read-only logging.",
+          "rollback_or_containment": "No rollback required.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 2,
+          "action_id": "REC-INC04-02",
+          "action_name": "Maintain schema change-control gate",
+          "action_type": "GOVERNANCE_CHANGE",
+          "purpose": "Keep pre-ingestion contract validation and producer change notification enforced.",
+          "preconditions": [
+            "Schema governance owners identified."
+          ],
+          "expected_result": "Future producer changes undergo compatibility review before reaching staging.",
+          "risk": "Low — governance verification.",
+          "rollback_or_containment": "No rollback required.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": null
+        }
+      ],
+      "generated_by": "Member 3 - Recovery Recommendation Engine (rule-based)",
+      "generated_at": "2026-12-26T04:51:36Z"
+    },
+    {
+      "incident_id": "INC-05",
+      "incident_name": "Late-Arriving Data",
+      "status": "TRIGGERED",
+      "triggered": true,
+      "severity": "High",
+      "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+      "executed": false,
+      "requires_human_approval": true,
+      "dq_disposition": null,
+      "allowed_recovery_operations": [
+        "deduplicate_staging",
+        "quarantine_invalid_records",
+        "replay_batch_to_temporary_target"
+      ],
+      "action_count": 4,
+      "approval_required_count": 3,
+      "actions": [
+        {
+          "order": 1,
+          "action_id": "REC-INC05-01",
+          "action_name": "Verify watermark policy and period-cutoff status",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Confirm whether records dated before watermark 2026-12-01 belong to an open or closed reporting period and verify watermark_source.",
+          "preconditions": [
+            "Member 2 dataset_breakdown dates and reporting calendar are available."
+          ],
+          "expected_result": "Clear decision on whether late records require restatement or open-period incremental backfill.",
+          "risk": "Low — read-only policy verification.",
+          "rollback_or_containment": "No rollback required; defer backfill if period cutoff status is unclear.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 2,
+          "action_id": "REC-INC05-02",
+          "action_name": "Run controlled incremental backfill to temporary target",
+          "action_type": "DATA_RECOVERY",
+          "purpose": "Backfill only the affected late-arrival date partitions into a temporary target with duplicate protection.",
+          "preconditions": [
+            "REC-INC05-01 completed and affected date window confirmed.",
+            "Human approval granted for replay_batch_to_temporary_target."
+          ],
+          "expected_result": "Isolated backfilled partitions ready for validation without disturbing unaffected periods.",
+          "risk": "Medium — overly broad backfills or missing dedup keys risk duplicating records or altering historical metrics.",
+          "rollback_or_containment": "Discard temporary target partitions; existing curated reporting tables remain unchanged.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": "replay_batch_to_temporary_target"
+        },
+        {
+          "order": 3,
+          "action_id": "REC-INC05-03",
+          "action_name": "Re-aggregate affected metrics with stakeholder approval",
+          "action_type": "PIPELINE_CONTROL",
+          "purpose": "Refresh affected date-partition aggregates and obtain sign-off before updating published period KPIs.",
+          "preconditions": [
+            "REC-INC05-02 temporary backfill validated with zero duplicates.",
+            "Finance/BI owner approves closed-period adjustment if applicable."
+          ],
+          "expected_result": "Consistent period-over-period trends and SLA freshness metrics.",
+          "risk": "High — updating closed reporting periods without sign-off breaks audit consistency.",
+          "rollback_or_containment": "Retain previously published snapshot and log late-arriving adjustments as a supplemental delta.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 4,
+          "action_id": "REC-INC05-04",
+          "action_name": "Formalize watermark_date and late-arrival window",
+          "action_type": "GOVERNANCE_CHANGE",
+          "purpose": "Add explicit watermark_date and grace-window policy to config/pipeline_config.json.",
+          "preconditions": [
+            "Stakeholders agree on late-arrival handling SLA."
+          ],
+          "expected_result": "Repeatable, explicit watermark evaluation on future pipeline runs.",
+          "risk": "Low — configuration update pending review.",
+          "rollback_or_containment": "Revert pipeline_config.json to previous version if unexpected cutoff alerts occur.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": null
+        }
+      ],
+      "generated_by": "Member 3 - Recovery Recommendation Engine (rule-based)",
+      "generated_at": "2026-12-26T04:51:36Z"
+    },
+    {
+      "incident_id": "INC-06",
+      "incident_name": "Data Quality Breach",
+      "status": "TRIGGERED",
+      "triggered": true,
+      "severity": "Medium",
+      "execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION",
+      "executed": false,
+      "requires_human_approval": true,
+      "dq_disposition": "QUARANTINE",
+      "allowed_recovery_operations": [
+        "deduplicate_staging",
+        "quarantine_invalid_records",
+        "replay_batch_to_temporary_target"
+      ],
+      "action_count": 3,
+      "approval_required_count": 2,
+      "actions": [
+        {
+          "order": 1,
+          "action_id": "REC-INC06-01",
+          "action_name": "Reconcile reported DQ log failures against raw CSV scans",
+          "action_type": "READ_ONLY_CHECK",
+          "purpose": "Explain any discrepancy between FAILED rules logged in data_quality_results.csv and current raw dataset scans.",
+          "preconditions": [
+            "Member 2 raw_checks and reported_dq_results are available."
+          ],
+          "expected_result": "Confirmed lineage explaining whether failed rows exist in the current batch or an earlier snapshot.",
+          "risk": "Low — read-only verification.",
+          "rollback_or_containment": "No rollback required; escalate to STOP if current raw scan proves worse than logged.",
+          "requires_human_approval": false,
+          "allowed_operation_ref": null
+        },
+        {
+          "order": 2,
+          "action_id": "REC-INC06-02",
+          "action_name": "Quarantine invalid records while keeping batch within threshold",
+          "action_type": "DATA_RECOVERY",
+          "purpose": "Isolate invalid dates, negative quantities, invalid amounts, or broken foreign keys when present, because failures remain within 5.0%.",
+          "preconditions": [
+            "REC-INC06-01 completed.",
+            "Human approval granted for quarantine_invalid_records."
+          ],
+          "expected_result": "Flagged records isolated for remediation while clean verified records remain eligible for release.",
+          "risk": "Medium — releasing clean records without resolving log-vs-raw lineage discrepancies risks masking upstream regressions.",
+          "rollback_or_containment": "Hold the entire batch (escalate to STOP) and restore quarantine view from unchanged raw files if defect scope grows.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": "quarantine_invalid_records"
+        },
+        {
+          "order": 3,
+          "action_id": "REC-INC06-03",
+          "action_name": "Monitor and escalate to STOP if threshold is breached",
+          "action_type": "PIPELINE_CONTROL",
+          "purpose": "Enforce gate preventing promotion if re-verification pushes any rule above 5.0%.",
+          "preconditions": [
+            "Re-check metrics available prior to downstream publish."
+          ],
+          "expected_result": "Safe threshold-governed accept/quarantine/stop enforcement.",
+          "risk": "Low — preventive escalation gate.",
+          "rollback_or_containment": "Default to holding promotion pending human review if metrics cannot be verified.",
+          "requires_human_approval": true,
+          "allowed_operation_ref": null
+        }
+      ],
+      "generated_by": "Member 3 - Recovery Recommendation Engine (rule-based)",
+      "generated_at": "2026-12-26T04:51:36Z"
+    }
+  ]
+}

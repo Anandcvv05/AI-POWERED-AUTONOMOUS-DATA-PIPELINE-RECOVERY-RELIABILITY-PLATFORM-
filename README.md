@@ -221,3 +221,67 @@ The Member 1 implementation provides a reproducible synthetic data environment a
 ## Author
 
 Member 1 – Pipeline/Data Engineer
+
+---
+
+## Member 3 – AI Engineer (Root Cause Analysis & Recovery Recommendation Engine)
+
+### Overview
+
+Consumes Member 2's deterministic incident detection output (`reports/incident_results.json`) without modifying Member 1's datasets or recreating Member 2's detection engine. Produces evidence-grounded root-cause explanations, strict A4 contract validation, safe non-executing recovery recommendations, and full AI/fallback resilience.
+
+### Module Structure
+
+```text
+src/ai_diagnosis/
+├── __init__.py
+├── ai_diagnosis.py          # Orchestrator, Member 4 interface, CLI report generator
+├── root_cause_analyzer.py   # Env-configured AI provider check & invocation with fallback
+├── recovery_recommender.py  # Ordered, approval-gated, non-executing recovery plans
+├── response_validator.py    # A4 structured JSON contract & numeric grounding validator
+├── prompt_templates.py      # Incident-specific prompts & A4 schema constants
+└── fallback_engine.py       # Deterministic rule-based diagnosis engine
+
+reports/
+├── ai_diagnosis_report.json
+└── recovery_recommendations.json
+
+tests/
+└── test_ai_diagnosis.py
+```
+
+### Configuration (Optional AI Mode)
+
+No API keys are hardcoded or committed. Without environment variables set, the engine automatically runs in labeled `FALLBACK` mode using deterministic, evidence-grounded rules.
+
+Supported environment variables:
+
+- `OPENAI_API_KEY` (optional `OPENAI_MODEL` / `AI_MODEL`, `OPENAI_BASE_URL` / `AI_BASE_URL`)
+- `GEMINI_API_KEY` or `GOOGLE_API_KEY` (optional `GEMINI_MODEL` / `AI_MODEL`)
+- `ANTHROPIC_API_KEY` (optional `ANTHROPIC_MODEL` / `AI_MODEL`)
+- `AI_PROVIDER` (`openai`, `openai_compatible`, `gemini`, `anthropic`)
+- `AI_MODE=fallback` (forces deterministic fallback mode)
+- `AI_TIMEOUT_SECONDS` (default: `15`)
+
+### Run Member 3 Engine
+
+```bash
+python -m src.ai_diagnosis.ai_diagnosis
+```
+
+### Run Automated Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### Member 4 Integration Interface
+
+See [MEMBER4_HANDOVER.md](MEMBER4_HANDOVER.md) for full schemas and usage examples:
+
+- `analyze_incident(incident_data)`
+- `generate_recovery_plan(incident_data)`
+- `validate_ai_response(response)`
+- `generate_fallback_diagnosis(incident_data)`
+
+All recovery actions are strictly **recommend-only** (`"execution_mode": "RECOMMEND_ONLY_NO_AUTO_EXECUTION"`, `"executed": false`). Member 4 handles simulation, approval workflows, and dashboard integration.
