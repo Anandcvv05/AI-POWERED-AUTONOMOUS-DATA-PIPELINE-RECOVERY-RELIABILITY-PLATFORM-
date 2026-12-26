@@ -1,0 +1,8 @@
+incident_id,incident_name,severity,triggered,affected_records,missing_order_count,duplicate_order_count,payment_amount_difference,revenue_exposure,affected_product_count,delayed_records,dq_failed_records,dashboard_metrics_at_risk
+INC-01,Partial Pipeline Load,Critical,True,180,180,0,0.0,2403073.8,0,0,0,Daily Order Volume; Gross Revenue; Pipeline Load Completeness SLA
+INC-02,Duplicate Batch,Low,False,0,0,0,0.0,0.0,0,0,0,None
+INC-03,Payment Reconciliation,Critical,True,150,0,0,2051171.43,2051171.43,48,0,0,Net Realized Revenue; Payment Settlement Rate; Accounts Receivable / Unreconciled Balance
+INC-04,Schema Drift,Low,False,0,0,0,0.0,0.0,0,0,0,None
+INC-05,Late-Arriving Data,High,True,89,0,0,0.0,0.0,41,89,0,Daily SLA Freshness Rate; Period-over-Period Order Trend; Month-to-Date Revenue Cutoffs
+INC-06,Data Quality Breach,Medium,True,16,0,0,0.0,0.0,0,0,16,Data Quality Score; Order & Payment Integrity Rate; Inventory Accuracy KPI
+TOTAL,Consolidated Portfolio Impact,Critical,True,435,180,0,2051171.43,4454245.23,49,89,16,Accounts Receivable / Unreconciled Balance; Daily Order Volume; Daily SLA Freshness Rate; Data Quality Score; Gross Revenue; Inventory Accuracy KPI; Month-to-Date Revenue Cutoffs; Net Realized Revenue; Order & Payment Integrity Rate; Payment Settlement Rate; Period-over-Period Order Trend; Pipeline Load Completeness SLA
